@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Home - BlogArt</title>
+	<link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+	<div class="container">
+		<h1 class="home-title">Welcome to BlogArt</h1>
+
+		{% if 'username' in session %}
+			<br>
+			<h3>Greetings, {{ session['username'] }}! </h3><br>
+			<p><a href="/create_post" class="create-post-btn">+ Create New Post</a></p><br>
+		{% else %}
+			<p><a href="/login">Login</a> to create a post!</p>
+		{% endif %}
+		<h2>Search Posts & Users</h2>
+			<form method="GET" action="/search" class="search-form">
+			<input type="text" name="query" placeholder="Search posts & users..." required>
+			<input type="submit" value="Search">
+		</form>
+		
+		<div class="overlay">
+		{% if request.args.get('post_removed') == 'true' %}
+		<script>
+			alert("A post was reported too many times and has been removed.");
+		</script>
+		{% endif %}
+		<h3>All Posts</h3>
+		<ul>
+			<!-- ✅ GOOD: One grid, one loop -->
+			<div class="post-grid">
+				{% for post in posts %}
+					<div class="post-card">
+						<h2><a href="/post/{{ post['post_id'] }}">{{ post['title'] }}</a></h2>
+						<p>{{ post['content'][:150] }}...</p>
+						<small>Posted on {{ post['created_at'] }}</small>
+						<div class="post-actions">
+							<a href="/post/{{ post['post_id'] }}">Read More</a>
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+
+
+		</ul>
+		</div>
+		<br>
+		{% if 'username' in session %}
+			<a href="/logout" class="red-btn">Logout</a>
+		{% endif %}
+	</div>
+</body>
+</html>
